@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+        <title>Syllabus Project</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="stylesheet.css">
+        
+    </head>
+    <body>
+    
+        <img src="">
+
+        <div class="page-container">
+            <nav class="sidebar">
+                <a href="index.html">Homepage</a>
+                <a href="import.html">Import</a>
+                <a href="sync.html">Sync</a>
+                <a href="edit.html">Edit</a>
+                <a href="view.html">View</a>
+                <a href="profile.html">Profile</a>
+            </nav>
+
+            <main class="main-content">
+                <div class="box import-box">
+                    <h3>Import Syllabus</h3>
+
+                    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload files by clicking or dragging them here">
+                        <p><strong>Drag and drop</strong> your syllabus here</p>
+                        <p>or click to browse</p>
+                        <input type="file" id="file-input" accept=".pdf,.doc,.docx" multiple hidden>
+                    </div>
+
+                    <ul id="file-list" class="file-list"></ul>
+                </div>
+            </main>
+
+        </div>
+
+        <script src="import.js"></script>
+
+    </body>
+
+</html>
