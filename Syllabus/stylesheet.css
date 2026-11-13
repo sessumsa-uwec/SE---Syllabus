@@ -1,0 +1,50 @@
+body{
+    background-color: #0cc0df;
+    color: black;
+    margin: 0;
+}
+
+.page-container {
+    display: flex;
+    min-height: 100vh;
+    align-items: stretch;
+}
+
+.sidebar{
+    width: 220px;
+    height: 100vh;
+    box-sizing: border-box;
+    background-color: #0cc0df;
+    color: white;
+    padding: 20px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    order: 2;
+    align-self: stretch;
+}
+
+.sidebar a{
+    color: black;
+    background-color: white;
+    text-decoration: none;
+}
+
+.main-content{
+    flex: 1;
+    padding: 20px;
+    background-color: #0cc0df;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    order: 1;
+}
+
+.box{
+    flex: 1;
+    background-color: aliceblue;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
