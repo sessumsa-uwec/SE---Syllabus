@@ -38,3 +38,7 @@ function handleFiles(files) {
         //TODO: read or upload the file here
     }
 }
+
+const existing = JSON.parse(localStorage.getItem('assignments')) || [];
+existing.push({ id: Date.now(), name: 'Homework 1', due: '2026-12-01', weight: 5, hours: 2 });
+localStorage.setItem('assignments', JSON.stringify(existing));

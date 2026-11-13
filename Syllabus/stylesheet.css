@@ -92,3 +92,97 @@ body{
     padding: 8px 12px;
     margin-bottom: 8px;
 }
+
+.assignment-list-box{
+    max-width: 450px;
+}
+
+.assignment-list{
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px 0;
+}
+
+.assignment-list li{
+    background-color: white;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.assignment-list li:hover{
+    border-color: #0cc0df;
+}
+
+.assignment-list li.selected{
+    border-color: #0cc0df;
+    background-color: #e6f9fc;
+}
+
+.assignment-list .a-name{
+    font-weight: bold;
+}
+
+.assignment-list .a-meta{
+    font-size: 0.85rem;
+    color: #555;
+}
+
+.empty-msg{
+    color: #555;
+}
+
+.editor-box{
+    max-width: 450px;
+}
+
+.editor-box label{
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.editor-box input{
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    margin-top: 4px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.form-buttons{
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.btn{
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background-color: black;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.btn:hover{
+    background-color: #333;
+}
+
+.btn-danger{
+    background-color: #c0392b;
+}
+
+.btn-danger:hover{
+    background-color: #e74c3c;
+}
+
+.btn-secondary{
+    background-color: #777;
+}

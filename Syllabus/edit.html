@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+        <title>Syllabus Project</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="stylesheet.css">
+        
+    </head>
+    <body>
+    
+        <img src="">
+
+        <div class="page-container">
+            <nav class="sidebar">
+                <a href="index.html">Homepage</a>
+                <a href="import.html">Import</a>
+                <a href="sync.html">Sync</a>
+                <a href="edit.html">Edit</a>
+                <a href="view.html">View</a>
+                <a href="profile.html">Profile</a>
+            </nav>
+
+            <main class="main-content">
+                <div class="box assignment-list-box">
+                    <h3>Choose assignment to edit</h3>
+                    <ul id="assignment-list" class="assignment-list"></ul>
+                    <p id="empty-msg" class="empty-msg" hidden>No assignments yet.</p>
+                    <button id="add-btn" type="button" class="btn">+ Add assignment</button>
+                </div>
+
+                <div id="editor" class="box editor-box" hidden>
+                    <h3>Edit Assignment</h3>
+                    <form id="edit-form">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" required>
+
+                        <label for="due">Due Date</label>
+                        <input type="date" id="due">
+
+                        <label for="weight">Grade Weight (%)</label>
+                        <input type="number" id="weight" min="0" max="100" step="0.1">
+
+                        <label for="hours">Estimated time to complete (hours)</label>
+                        <input type="number" id="hours" min="0" step="0.5">
+
+                        <div class="form-buttons">
+                            <button type="submit" class="btn">Save</button>
+                            <button type="button" id="delete-btn" class="btn btn-danger">Delete</button>
+                            <button type="button" id="close-btn" class="btn btn-secondary">Close</button>
+                        </div>
+                    </form>
+                </div>
+
+            </main>
+        </div>
+        <script src="edit.js"></script>
+    </body>
+</html>
