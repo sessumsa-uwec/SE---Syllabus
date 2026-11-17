@@ -9,7 +9,7 @@
     </head>
     <body>
     
-        <img src="">
+        <img src="Syllabus2.svg" alt="Syllabus Project" class="site-logo">
 
         <div class="page-container">
             <nav class="sidebar">
@@ -24,18 +24,20 @@
             <main class="main-content">
                 <div class="box">
                     <h3>Upcoming Deadlines</h3>
-                    <p></p>
+                    <p class="box-sub">Due this week</p>
+                    <ul id="deadline-list" class="item-list"></ul>
+                    <p id="no-deadlines" class="empty-msg" hidden>Nothing due this week!</p>
                 </div>
 
                 <div class="box">
                     <h3>Reminders</h3>
+                    <p class="box-sub" id="reminder-date"></p>
+                    <ul id="reminder-list" class="item-list"></ul>
+                    <p id="no-reminders" class="empty-msg" hidden>Nothing to do!</p>
                     <p></p>
                 </div>
             </main>
         </div>
-
-    <footer>
-
-    </footer>
+        <script src="index.js"></script>
     </body>
 </html>
