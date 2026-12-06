@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Upcoming planner events</title>
+</head>
+<body>
+    <main>
+        <h1>Upcoming planner events</h1>
+        <p><a href="{% url 'planner:calendar_settings' %}">Calendar settings</a></p>
+        <ul>
+            {% for event in events %}
+                <li>
+                    {{ event.title }} —
+                    <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at }}</time>
+                    {% if event.ends_at %}
+                        to <time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at }}</time>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li>No upcoming events.</li>
+            {% endfor %}
+        </ul>
+    </main>
+</body>
+</html>
