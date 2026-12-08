@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Import syllabus</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
+</head>
+<body>
+    <img src="{% static 'Syllabus2.svg' %}" alt="Syllabus Project" class="site-logo">
+    <div class="page-container">
+        <nav class="sidebar">
+            <a href="{% url 'planner:account' %}">Account</a>
+            <a href="{% url 'planner:home' %}">Homepage</a>
+            <a href="{% url 'planner:import' %}">Import</a>
+            <a href="{% url 'planner:edit' %}">Edit</a>
+            <a href="{% url 'planner:view' %}">View</a>
+            <a href="{% url 'planner:calendar_settings' %}">Calendar</a>
+        </nav>
+        <main class="main-content">
+            <div class="box import-box">
+                <h3>Import Syllabus</h3>
+                <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload files by clicking or dragging them here">
+                    <p><strong>Drag and drop</strong> your syllabus here</p>
+                    <p>or click to browse</p>
+                    <input type="file" id="file-input" accept=".pdf,.docx,.txt" multiple hidden>
+                </div>
+                <ul id="file-list" class="file-list"></ul>
+            </div>
+        </main>
+    </div>
+    <script src="{% static 'import.js' %}"></script>
+</body>
+</html>

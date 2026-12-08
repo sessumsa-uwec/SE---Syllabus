@@ -335,3 +335,46 @@ body{
     margin: 0 auto;
     padding: 4px 0;
 }
+
+.nav-button { border: 0; background: white; padding: 12px; border-radius: 8px; font-size: 1.05rem; cursor: pointer; }
+.auth-card { max-width: 480px; margin: 60px auto; background: aliceblue; padding: 28px; border-radius: 8px; }
+.auth-card label, .auth-card input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; }
+.auth-card input { padding: 9px; margin-bottom: 14px; }
+.account-content { display: block; max-width: 900px; }
+.account-content .box { margin-bottom: 16px; }
+.account-content label { display: block; margin: 10px 0; }
+.account-content input[type="time"] { padding: 6px; margin: 0 5px; }
+.account-content .btn { display: inline-block; margin: 6px 8px 0 0; text-decoration: none; }
+.account-content form + .btn { margin-top: 14px; }
+
+@media (max-width: 760px) {
+    .site-logo { height: 120px; max-width: 90%; }
+
+    .page-container { display: flex; flex-direction: column; }
+
+    .sidebar {
+        order: 1;
+        width: 100%;
+        min-height: auto;
+        padding: 12px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sidebar a, .sidebar form { flex: 1 1 140px; min-height: 42px; }
+    .sidebar a { padding: 8px; font-size: 1rem; }
+    .sidebar form { display: flex; }
+    .nav-button { width: 100%; }
+
+    .main-content {
+        order: 2;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        flex-direction: column;
+    }
+
+    .main-content .box, .account-content .box { width: 100%; box-sizing: border-box; }
+    .account-content input[type="time"] { margin: 4px 2px; }
+}
