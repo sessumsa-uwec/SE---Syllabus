@@ -79,6 +79,14 @@ body{
     outline: none;
 }
 
+.syllabus-preview { min-width: 0; max-height: calc(100vh - 40px); overflow: auto; }
+.preview-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.preview-header h3 { margin-top: 0; }
+.syllabus-file-button { padding: 0; border: 0; background: none; color: black; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.syllabus-file-button:hover { color: #333; }
+.syllabus-file-status { display: block; margin-top: 4px; font-size: .85rem; color: #555; }
+.syllabus-preview-text { margin: 0; padding: 16px; max-height: 65vh; overflow: auto; border-radius: 6px; background: white; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 .file-list{
     list-style: none;
     padding: 0;
@@ -145,7 +153,7 @@ body{
     font-weight: bold;
 }
 
-.editor-box input{
+.editor-box input, .editor-box select{
     width: 100%;
     box-sizing: border-box;
     padding: 8px;
@@ -160,6 +168,10 @@ body{
     gap: 8px;
     margin-top: 20px;
 }
+
+.save-status { margin: 0; color: #1b5e20; }
+.save-status.error { color: #c0392b; }
+.save-status[hidden] { display: none; }
 
 .btn{
     padding: 8px 14px;
@@ -318,15 +330,21 @@ body{
     color: #555;
 }
 
-.item-list li.soon {
-    border-left-color: #c0392b;
-}
+.item-list li.soon { box-shadow: inset 0 0 0 1px #c0392b; }
 
 /* Reminder categories */
 .item-list li.type-class { border-left-color: #2980b9; }
 .item-list li.type-work { border-left-color: #8e44ad; }
 .item-list li.type-extracurricular { border-left-color: #27ae60; }
 .item-list li.type-study { border-left-color: #e67e22; }
+.item-list li.type-task { border-left-color: #0cc0df; }
+.item-list li.type-quiz { border-left-color: #8e44ad; }
+.item-list li.type-test { border-left-color: #c0392b; }
+.item-list li.type-project { border-left-color: #2980b9; }
+.item-list li.type-paper { border-left-color: #27ae60; }
+.item-list li.type-lab { border-left-color: #e67e22; }
+.item-list li.type-presentation { border-left-color: #6c3483; }
+.item-list li.type-other { border-left-color: #777; }
 
 .site-logo{
     display: block;
@@ -340,6 +358,54 @@ body{
 .auth-card { max-width: 480px; margin: 60px auto; background: aliceblue; padding: 28px; border-radius: 8px; }
 .auth-card label, .auth-card input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; }
 .auth-card input { padding: 9px; margin-bottom: 14px; }
+.auth-page { min-height: 100vh; }
+.auth-layout { max-width: 960px; }
+.auth-page .site-logo { height: 160px; max-width: 90%; }
+.auth-navigation form { margin: 0; }
+.auth-navigation .btn { min-width: 120px; }
+.auth-navigation .btn-light { background-color: white; color: black; }
+.auth-navigation .btn-light:hover { background-color: black; color: white; }
+.auth-panel { max-width: 680px; width: 100%; background: aliceblue; border: 1px solid #ddd; border-radius: 10px; }
+.auth-panel h1 { margin: 0 0 1rem; font-size: 1.75rem; }
+.auth-panel h2 { font-size: 1.25rem; }
+.auth-panel p { color: #333; }
+.auth-panel form p { margin-bottom: .75rem; }
+.auth-panel label { display: block; margin: 0 0 .35rem; font-weight: 600; }
+.auth-panel input:not([type="checkbox"]):not([type="radio"]), .auth-panel select, .auth-panel textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: .35rem 0 1rem;
+    padding: .6rem .75rem;
+    border: 1px solid #adb5bd;
+    border-radius: .375rem;
+    background: white;
+}
+.auth-panel input[type="checkbox"], .auth-panel input[type="radio"] { margin-right: .4rem; }
+.auth-panel form button { margin: .25rem .4rem .25rem 0; }
+.auth-panel section { margin: 1rem 0; padding: 1.25rem; background: white; border: 1px solid #ddd; border-radius: 8px; }
+.auth-panel section ul { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1rem 0 0; list-style: none; }
+.auth-panel section li { margin: 0; }
+.auth-panel img { max-width: 100%; height: auto; }
+.calendar-settings-box { max-width: 760px; }
+.calendar-settings-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.calendar-settings-header h1 { margin: 0; font-size: 1.75rem; }
+.calendar-settings-header .btn { display: inline-block; text-decoration: none; white-space: nowrap; }
+.calendar-settings-kicker { margin: 0 0 4px; color: #555; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.calendar-feed-panel { margin-top: 24px; padding: 20px; background: white; border: 1px solid #ddd; border-radius: 8px; }
+.calendar-feed-panel label { display: block; margin-bottom: 8px; font-weight: 700; }
+.calendar-feed-url { display: block; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #aaa; border-radius: 6px; background: #f8f9fa; color: #222; font: inherit; }
+.calendar-feed-note { margin: 10px 0 0; color: #555; font-size: .9rem; }
+.calendar-reset-form { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #ddd; }
+.calendar-reset-form h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.calendar-reset-form p { margin: 0; color: #555; }
+.upcoming-events-box { max-width: 760px; }
+.upcoming-events-box h1 { margin: 0; font-size: 1.75rem; }
+.upcoming-events-intro { margin: 0 0 18px; color: #555; }
+.upcoming-events-list { margin-top: 0; }
+.upcoming-event-title { display: block; margin-bottom: 5px; font-weight: 700; }
+.upcoming-event-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; color: #555; font-size: .9rem; }
+.upcoming-events-empty { color: #555; }
 .account-content { display: block; max-width: 900px; }
 .account-content .box { margin-bottom: 16px; }
 .account-content label { display: block; margin: 10px 0; }
@@ -377,4 +443,6 @@ body{
 
     .main-content .box, .account-content .box { width: 100%; box-sizing: border-box; }
     .account-content input[type="time"] { margin: 4px 2px; }
+    .calendar-settings-header, .calendar-reset-form { align-items: stretch; flex-direction: column; }
+    .calendar-settings-header .btn { align-self: flex-start; }
 }

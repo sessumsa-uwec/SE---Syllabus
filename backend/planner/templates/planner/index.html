@@ -17,7 +17,7 @@
             <a href="{% url 'planner:edit' %}">Edit</a>
             <a href="{% url 'planner:view' %}">View</a>
             <a href="{% url 'planner:calendar_settings' %}">Calendar</a>
-            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-button" type="submit">Log out</button></form>
+            <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="nav-button" type="submit">Log out</button></form>
         </nav>
         <main class="main-content">
             <div class="box">

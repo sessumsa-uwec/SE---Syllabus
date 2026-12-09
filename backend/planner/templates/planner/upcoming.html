@@ -1,27 +1,55 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Upcoming planner events</title>
+    <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
 </head>
 <body>
-    <main>
-        <h1>Upcoming planner events</h1>
-        <p><a href="{% url 'planner:calendar_settings' %}">Calendar settings</a></p>
-        <ul>
-            {% for event in events %}
-                <li>
-                    {{ event.title }} —
-                    <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at }}</time>
-                    {% if event.ends_at %}
-                        to <time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at }}</time>
-                    {% endif %}
-                </li>
-            {% empty %}
-                <li>No upcoming events.</li>
-            {% endfor %}
-        </ul>
-    </main>
+    <img src="{% static 'Syllabus2.svg' %}" alt="Syllabus Project" class="site-logo">
+    <div class="page-container">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="{% url 'planner:account' %}">Account</a>
+            <a href="{% url 'planner:home' %}">Homepage</a>
+            <a href="{% url 'planner:import' %}">Import</a>
+            <a href="{% url 'planner:edit' %}">Edit</a>
+            <a href="{% url 'planner:view' %}">View</a>
+            <a href="{% url 'planner:calendar_settings' %}">Calendar</a>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button class="nav-button" type="submit">Log out</button>
+            </form>
+        </nav>
+        <main class="main-content">
+            <section class="box upcoming-events-box" aria-labelledby="upcoming-events-title">
+                <header class="calendar-settings-header">
+                    <div>
+                        <p class="calendar-settings-kicker">Calendar overview</p>
+                        <h1 id="upcoming-events-title">Upcoming planner events</h1>
+                    </div>
+                    <a class="btn btn-secondary" href="{% url 'planner:calendar_settings' %}">Calendar settings</a>
+                </header>
+                <p class="upcoming-events-intro">Events are listed in chronological order.</p>
+                <ul class="item-list upcoming-events-list">
+                    {% for event in events %}
+                        <li>
+                            <span class="upcoming-event-title">{{ event.title }}</span>
+                            <div class="upcoming-event-meta">
+                                <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"l, F j, Y, g:i A" }}</time>
+                                {% if event.ends_at %}
+                                    <span>to</span>
+                                    <time datetime="{{ event.ends_at|date:'c' }}">{{ event.ends_at|date:"l, F j, Y, g:i A" }}</time>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="upcoming-events-empty">No upcoming events.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </main>
+    </div>
 </body>
 </html>

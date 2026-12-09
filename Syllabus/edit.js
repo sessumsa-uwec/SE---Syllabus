@@ -3,9 +3,12 @@ const emptyMsg = document.getElementById('empty-msg');
 const editor = document.getElementById('editor');
 const form = document.getElementById('edit-form');
 const nameInput = document.getElementById('name');
+const typeInput = document.getElementById('assignment-type');
 const dueInput = document.getElementById('due');
 const weightInput = document.getElementById('weight');
 const hoursInput = document.getElementById('hours');
+const saveStatus = document.getElementById('save-status');
+const saveButton = form.querySelector('button[type="submit"]');
 
 let assignments = [];
 let selectedId = null;
@@ -19,7 +22,10 @@ async function api(url, options = {}) {
         ...options,
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken(), ...(options.headers || {}) }
     });
-    if (!response.ok) throw new Error(await response.text());
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || `Request failed (${response.status}).`);
+    }
     return response.status === 204 ? null : response.json();
 }
 
@@ -54,7 +60,9 @@ function selectAssignment(id) {
     selectedId = id;
     const assignment = assignments.find(item => item.id === id);
     if (!assignment) return;
+    saveStatus.hidden = true;
     nameInput.value = assignment.name ?? '';
+    typeInput.value = assignment.assignment_type ?? 'task';
     dueInput.value = assignment.due ?? '';
     weightInput.value = assignment.weight ?? '';
     hoursInput.value = assignment.hours ?? '';
@@ -70,8 +78,12 @@ function closeEditor() {
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving...';
+    saveStatus.hidden = true;
     const body = {
         name: nameInput.value.trim(),
+        assignment_type: typeInput.value,
         due: dueInput.value,
         weight: weightInput.value === '' ? null : Number(weightInput.value),
         hours: hoursInput.value === '' ? null : Number(hoursInput.value)
@@ -79,8 +91,23 @@ form.addEventListener('submit', async event => {
     try {
         const updated = await api(`/api/assignments/${selectedId}/`, { method: 'PUT', body: JSON.stringify(body) });
         assignments = assignments.map(item => item.id === updated.id ? updated : item);
+        nameInput.value = updated.name;
+        typeInput.value = updated.assignment_type;
+        dueInput.value = updated.due;
+        weightInput.value = updated.weight ?? '';
+        hoursInput.value = updated.hours ?? '';
         renderList();
-    } catch (error) { console.error(error); }
+        saveStatus.className = 'save-status';
+        saveStatus.textContent = 'Assignment saved.';
+        saveStatus.hidden = false;
+    } catch (error) {
+        saveStatus.className = 'save-status error';
+        saveStatus.textContent = `Save failed: ${error.message}`;
+        saveStatus.hidden = false;
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = 'Save';
+    }
 });
 
 document.getElementById('delete-btn').addEventListener('click', async () => {
@@ -97,7 +124,7 @@ document.getElementById('add-btn').addEventListener('click', async () => {
     try {
         const assignment = await api('/api/assignments/', {
             method: 'POST',
-            body: JSON.stringify({ name: 'New assignment', due: '', weight: null, hours: null })
+            body: JSON.stringify({ name: 'New assignment', assignment_type: 'task', due: '', weight: null, hours: null })
         });
         assignments.push(assignment);
         selectAssignment(assignment.id);

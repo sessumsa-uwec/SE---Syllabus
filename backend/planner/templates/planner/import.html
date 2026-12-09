@@ -21,6 +21,7 @@
         <main class="main-content">
             <div class="box import-box">
                 <h3>Import Syllabus</h3>
+                <p class="box-sub">Click an uploaded syllabus to preview its extracted text.</p>
                 <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload files by clicking or dragging them here">
                     <p><strong>Drag and drop</strong> your syllabus here</p>
                     <p>or click to browse</p>
@@ -28,6 +29,14 @@
                 </div>
                 <ul id="file-list" class="file-list"></ul>
             </div>
+            <section id="syllabus-preview" class="box syllabus-preview" aria-live="polite" hidden>
+                <div class="preview-header">
+                    <h3 id="preview-title">Syllabus preview</h3>
+                    <button id="close-preview" class="btn btn-secondary" type="button">Close</button>
+                </div>
+                <p id="preview-status"></p>
+                <pre id="preview-text" class="syllabus-preview-text"></pre>
+            </section>
         </main>
     </div>
     <script src="{% static 'import.js' %}"></script>

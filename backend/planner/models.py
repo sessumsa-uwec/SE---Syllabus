@@ -19,8 +19,21 @@ class CalendarSubscription(models.Model):
 
 
 class Assignment(models.Model):
+    class Type(models.TextChoices):
+        TASK = "task", "Task"
+        QUIZ = "quiz", "Quiz"
+        TEST = "test", "Test"
+        PROJECT = "project", "Project"
+        PAPER = "paper", "Paper"
+        LAB = "lab", "Lab"
+        PRESENTATION = "presentation", "Presentation"
+        OTHER = "other", "Other"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     name = models.CharField(max_length=200)
+    assignment_type = models.CharField(
+        max_length=16, choices=Type.choices, default=Type.TASK
+    )
     due = models.DateField(blank=True, null=True)
     weight = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     hours = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
