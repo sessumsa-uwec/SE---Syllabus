@@ -2,7 +2,7 @@ import json
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import Client, TestCase, override_settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils.timezone import now
@@ -170,6 +170,72 @@ class CalendarFeedTests(TestCase):
         self.url = reverse("planner:calendar_feed", args=[self.subscription.token])
         self.client.logout()
         self.assertEqual(len(self.feed_events()), 1)
+
+
+class OpaqueOriginCsrfTests(TestCase):
+    def setUp(self):
+        self.client = Client(enforce_csrf_checks=True)
+        self.user = get_user_model().objects.create_user(username="csrf-user")
+        enable_test_totp(self.user)
+        self.client.force_login(self.user)
+
+    def get_calendar_csrf_token(self):
+        response = self.client.get(reverse("planner:calendar_settings"))
+        self.assertEqual(response.status_code, 200)
+        return self.client.cookies["csrftoken"].value
+
+    @override_settings(DEBUG=True)
+    def test_same_origin_opaque_logout_request_is_allowed_with_csrf_token(self):
+        token = self.get_calendar_csrf_token()
+
+        response = self.client.post(
+            reverse("account_logout"),
+            {"csrfmiddlewaretoken": token},
+            HTTP_ORIGIN="null",
+            HTTP_SEC_FETCH_SITE="same-origin",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @override_settings(DEBUG=True)
+    def test_same_origin_opaque_logout_still_requires_csrf_token(self):
+        self.get_calendar_csrf_token()
+
+        response = self.client.post(
+            reverse("account_logout"),
+            {},
+            HTTP_ORIGIN="null",
+            HTTP_SEC_FETCH_SITE="same-origin",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(DEBUG=True)
+    def test_cross_site_opaque_origin_is_still_rejected(self):
+        token = self.get_calendar_csrf_token()
+
+        response = self.client.post(
+            reverse("account_logout"),
+            {"csrfmiddlewaretoken": token},
+            HTTP_ORIGIN="null",
+            HTTP_SEC_FETCH_SITE="cross-site",
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    @override_settings(DEBUG=False)
+    def test_opaque_origin_is_not_allowed_outside_debug(self):
+        token = self.get_calendar_csrf_token()
+
+        response = self.client.post(
+            reverse("account_logout"),
+            {"csrfmiddlewaretoken": token},
+            HTTP_ORIGIN="null",
+            HTTP_SEC_FETCH_SITE="same-origin",
+        )
+
+        self.assertEqual(response.status_code, 403)
 
 
 class MFAEnforcementTests(TestCase):
