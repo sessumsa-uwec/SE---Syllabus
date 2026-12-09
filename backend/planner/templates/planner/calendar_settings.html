@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Calendar settings</title>
+</head>
+<body>
+    <main>
+        <h1>Calendar settings</h1>
+        <p><a href="{% url 'planner:upcoming' %}">Back to upcoming events</a></p>
+        <p>Add this subscription URL to your calendar app. Anyone with the link can read your planner events.</p>
+        <label for="feed-url">Calendar subscription URL</label>
+        <input id="feed-url" type="url" value="{{ feed_url }}" size="65" readonly>
+        <form method="post" action="{% url 'planner:reset_calendar_link' %}">
+            {% csrf_token %}
+            <p>Resetting the link disconnects calendars using the old URL.</p>
+            <button type="submit">Reset subscription link</button>
+        </form>
+    </main>
+</body>
+</html>

@@ -8,12 +8,10 @@ const today = new Date();
 let viewYear = today.getFullYear();
 let viewMonth = today.getMonth(); // 0-11
 
-function loadAssignments() {
-    try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (Array.isArray(saved)) return saved;
-    } catch (e) {}
-    return [];
+async function loadAssignments() {
+    const response = await fetch('/api/assignments/');
+    if (!response.ok) throw new Error('Could not load assignments');
+    return response.json();
 }
 
 // Build a "YYYY-MM-DD" key, matching what <input type="date"> saves
@@ -23,8 +21,8 @@ function dateKey(year, month, day) {
     return `${year}-${mm}-${dd}`;
 }
 
-function renderCalendar() {
-    const assignments = loadAssignments();
+async function renderCalendar() {
+    const assignments = await loadAssignments();
 
     // Group assignments by due date
     const byDate = {};
@@ -89,6 +87,8 @@ function openPopup(a) {
         a.weight != null ? `${a.weight}%` : 'Not set';
     document.getElementById('popup-hours').textContent =
         a.hours != null ? `${a.hours} hrs` : 'Not set';
+    document.getElementById('popup-start').textContent =
+        a.suggested_start_at ? new Date(a.suggested_start_at).toLocaleString() : 'Not enough information';
 
     overlay.hidden = false;
 }
@@ -117,4 +117,4 @@ document.getElementById('next-btn').addEventListener('click', () => {
     renderCalendar();
 });
 
-renderCalendar();
+renderCalendar().catch(console.error);
