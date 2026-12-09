@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>Create account</title>
+        <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
+    </head>
+    <body>
+        <main class="auth-card">
+            <h1>Create account</h1>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn" type="submit">Create account</button>
+            </form>
+            <p>Already have an account? <a href="{% url 'account_login' %}">Log in</a></p>
+        </main>
+        {% include "planner/cookie_notice.html" %}
+    </body>
+</html>

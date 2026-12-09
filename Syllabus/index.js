@@ -1,12 +1,11 @@
 const ASSIGNMENTS_KEY = 'assignments';
 const EVENTS_KEY = 'events';
 
-function load(key) {
-    try {
-        const saved = JSON.parse(localStorage.getItem(key));
-        if (Array.isArray(saved)) return saved;
-    } catch (e) {}
-    return [];
+async function load(key) {
+    const url = key === 'assignments' ? '/api/assignments/' : '/api/events/';
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Could not load ${key}`);
+    return response.json();
 }
 
 // Midnight today, local time
@@ -45,12 +44,12 @@ function makeItem(titleText, metaText, className) {
 }
 
 /* ---------- Upcoming deadlines: due within the next 7 days ---------- */
-function renderDeadlines() {
+async function renderDeadlines() {
     const list = document.getElementById('deadline-list');
     const today = startOfToday();
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-    const upcoming = load(ASSIGNMENTS_KEY)
+    const upcoming = (await load(ASSIGNMENTS_KEY))
         .filter(a => a.due)
         .map(a => ({
             a,
@@ -73,17 +72,19 @@ function renderDeadlines() {
         const details = [`${when} (${dateText})`];
         if (a.weight != null) details.push(`${a.weight}% of grade`);
         if (a.hours != null) details.push(`~${a.hours} hrs`);
+        const typeClass = `type-${a.assignment_type || 'task'}`;
+        const soonClass = daysAway <= 1 ? 'soon' : '';
 
         list.appendChild(makeItem(
             a.name || '(untitled)',
             details.join(' · '),
-            daysAway <= 1 ? 'soon' : ''
+            `${typeClass} ${soonClass}`.trim()
         ));
     }
 }
 
 /* ---------- Reminders: today's classes, work, activities, study time ---------- */
-function renderReminders() {
+async function renderReminders() {
     const list = document.getElementById('reminder-list');
     const today = startOfToday();
     const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -93,7 +94,14 @@ function renderReminders() {
             { weekday: 'long', month: 'long', day: 'numeric' });
 
     // An event is either weekly (days: [1,3,5], 0 = Sunday) or one-time (date: "YYYY-MM-DD")
-    const todays = load(EVENTS_KEY)
+    const [events, assignments] = await Promise.all([load(EVENTS_KEY), load(ASSIGNMENTS_KEY)]);
+    const assignmentReminders = assignments
+        .filter(a => a.due)
+        .flatMap(a => [
+            ...(a.suggested_start ? [{ title: `Start: ${a.name}`, date: a.suggested_start, type: 'study', start: '' }] : []),
+            { title: a.name, date: a.due, type: a.assignment_type || 'task', start: '' }
+        ]);
+    const todays = events.concat(assignmentReminders)
         .filter(ev => (Array.isArray(ev.days) && ev.days.includes(today.getDay())) ||
                       ev.date === todayKey)
         .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
@@ -105,7 +113,15 @@ function renderReminders() {
         class: 'Class',
         work: 'Work',
         extracurricular: 'Activity',
-        study: 'Study'
+        study: 'Study',
+        task: 'Task',
+        quiz: 'Quiz',
+        test: 'Test',
+        project: 'Project',
+        paper: 'Paper',
+        lab: 'Lab',
+        presentation: 'Presentation',
+        other: 'Other'
     };
 
     for (const ev of todays) {
@@ -122,5 +138,4 @@ function renderReminders() {
     }
 }
 
-renderDeadlines();
-renderReminders();
+Promise.all([renderDeadlines(), renderReminders()]).catch(console.error);

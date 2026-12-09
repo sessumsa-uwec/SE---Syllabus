@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Syllabus Project</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
+</head>
+<body>
+    <img src="{% static 'Syllabus2.svg' %}" alt="Syllabus Project" class="site-logo">
+    <div class="page-container">
+        <nav class="sidebar">
+            <a href="{% url 'planner:account' %}">Account</a>
+            <a href="{% url 'planner:home' %}">Homepage</a>
+            <a href="{% url 'planner:import' %}">Import</a>
+            <a href="{% url 'planner:edit' %}">Edit</a>
+            <a href="{% url 'planner:view' %}">View</a>
+            <a href="{% url 'planner:calendar_settings' %}">Calendar</a>
+            <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="nav-button" type="submit">Log out</button></form>
+        </nav>
+        <main class="main-content">
+            <div class="box">
+                <h3>Upcoming Deadlines</h3>
+                <p class="box-sub">Due this week</p>
+                <ul id="deadline-list" class="item-list"></ul>
+                <p id="no-deadlines" class="empty-msg" hidden>Nothing due this week!</p>
+            </div>
+            <div class="box">
+                <h3>Reminders</h3>
+                <p class="box-sub" id="reminder-date"></p>
+                <ul id="reminder-list" class="item-list"></ul>
+                <p id="no-reminders" class="empty-msg" hidden>Nothing to do!</p>
+            </div>
+        </main>
+    </div>
+    <script src="{% static 'index.js' %}"></script>
+    {% include "planner/cookie_notice.html" %}
+</body>
+</html>

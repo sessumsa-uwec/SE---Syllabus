@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>View calendar</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
+</head>
+<body>
+    <img src="{% static 'Syllabus2.svg' %}" alt="Syllabus Project" class="site-logo">
+    <div class="page-container">
+        <nav class="sidebar">
+            <a href="{% url 'planner:home' %}">Homepage</a>
+            <a href="{% url 'planner:import' %}">Import</a>
+            <a href="{% url 'planner:edit' %}">Edit</a>
+            <a href="{% url 'planner:view' %}">View</a>
+        </nav>
+        <main class="main-content">
+            <div class="box calendar-box">
+                <div class="calendar-header">
+                    <button type="button" id="prev-btn" class="btn" aria-label="Previous month">&lt;</button>
+                    <h3 id="month-label"></h3>
+                    <button type="button" id="next-btn" class="btn" aria-label="Next month">&gt;</button>
+                </div>
+                <div class="calendar-grid weekdays">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                </div>
+                <div id="calendar-grid" class="calendar-grid"></div>
+            </div>
+        </main>
+        <div id="popup-overlay" class="popup-overlay" hidden>
+            <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+                <h3 id="popup-title"></h3>
+                <p><strong>Due:</strong> <span id="popup-due"></span></p>
+                <p><strong>Suggested start:</strong> <span id="popup-start"></span></p>
+                <p><strong>Grade Weight:</strong> <span id="popup-weight"></span></p>
+                <p><strong>Estimated Time:</strong> <span id="popup-hours"></span></p>
+                <button type="button" id="popup-close" class="btn">Close</button>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'view.js' %}"></script>
+    {% include "planner/cookie_notice.html" %}
+</body>
+</html>
