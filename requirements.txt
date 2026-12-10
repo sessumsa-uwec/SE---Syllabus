@@ -1,5 +1,4 @@
 asgiref==3.8.1
-backports.zoneinfo==0.2.1
 brotli==1.2.1
 cffi==1.17.1
 click==8.1.8
