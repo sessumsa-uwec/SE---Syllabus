@@ -9,8 +9,18 @@ if DEBUG and not SECRET_KEY:
     SECRET_KEY = "django-insecure-local-development-only"
 
 ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
+    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]", "onrender.com"
 ).split(",")
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://onrender.com",
+    "https://*.onrender.com"
+]
+
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
