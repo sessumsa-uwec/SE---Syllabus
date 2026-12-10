@@ -6,13 +6,30 @@ from django.utils import timezone
 from .models import PlannerEvent, StudyPreferences
 
 
+def estimated_hours(assignment):
+    """Return explicit hours or a reasonable estimate from type and weight."""
+    if assignment.hours:
+        return float(assignment.hours)
+
+    base_hours = {
+        "quiz": 1.5,
+        "test": 3.0,
+        "project": 6.0,
+        "paper": 6.0,
+        "lab": 3.0,
+        "presentation": 3.0,
+    }.get(getattr(assignment, "assignment_type", "task"), 2.0)
+    weight = min(max(float(assignment.weight or 0), 0), 100)
+    return round(base_hours * (1 + weight / 100), 1)
+
+
 def suggested_start_at(assignment):
     """Schedule an assignment backward into the user's available time.
 
     Grade weight is preparation lead time; estimated hours still determine
     how many study blocks are needed.
     """
-    if not assignment.due or not assignment.hours:
+    if not assignment.due:
         return None
 
     preferences, _ = StudyPreferences.objects.get_or_create(user=assignment.user)
@@ -22,7 +39,7 @@ def suggested_start_at(assignment):
     weight = min(max(float(assignment.weight or 0), 0), 100)
     buffer_days = ceil(weight / 25) if weight else 0
     cursor = assignment.due - timedelta(days=buffer_days)
-    remaining_minutes = ceil(float(assignment.hours) * 60)
+    remaining_minutes = ceil(estimated_hours(assignment) * 60)
     earliest_used = None
 
     for day_offset in range(90):

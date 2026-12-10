@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import date, timezone
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -38,12 +38,16 @@ def _canvas_get(integration, path):
 
 
 def _assignment_json(assignment):
+    from .scheduler import estimated_hours
+
     return {
         "id": assignment.id,
         "name": assignment.name,
+        "assignment_type": assignment.assignment_type,
         "due": assignment.due.isoformat() if assignment.due else "",
         "weight": float(assignment.weight) if assignment.weight is not None else None,
         "hours": float(assignment.hours) if assignment.hours is not None else None,
+        "estimated_hours": estimated_hours(assignment),
         "suggested_start": assignment.suggested_start.isoformat() if assignment.suggested_start else "",
         "suggested_start_at": assignment.suggested_start_at.isoformat() if assignment.suggested_start_at else "",
     }
@@ -62,7 +66,7 @@ def signup(request):
     form = UserCreationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
-        login(request, user)
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         return redirect("planner:home")
     return render(request, "registration/signup.html", {"form": form})
 
@@ -163,10 +167,15 @@ def assignments_api(request):
 
     try:
         data = json.loads(request.body)
+        due_text = data.get("due")
+        assignment_type = data.get("assignment_type", Assignment.Type.TASK)
+        if assignment_type not in Assignment.Type.values:
+            raise ValueError("Invalid assignment type.")
         assignment = Assignment.objects.create(
             user=request.user,
             name=str(data.get("name", "")).strip(),
-            due=data.get("due") or None,
+            assignment_type=assignment_type,
+            due=date.fromisoformat(due_text) if due_text else None,
             weight=data.get("weight"),
             hours=data.get("hours"),
         )
@@ -188,7 +197,14 @@ def assignment_detail_api(request, assignment_id):
     try:
         data = json.loads(request.body)
         assignment.name = str(data.get("name", assignment.name)).strip()
-        assignment.due = data.get("due") or None
+        assignment_type = data.get(
+            "assignment_type", assignment.assignment_type
+        )
+        if assignment_type not in Assignment.Type.values:
+            raise ValueError("Invalid assignment type.")
+        assignment.assignment_type = assignment_type
+        due_text = data.get("due")
+        assignment.due = date.fromisoformat(due_text) if due_text else None
         assignment.weight = data.get("weight")
         assignment.hours = data.get("hours")
         assignment.save()
@@ -287,6 +303,7 @@ def syllabi_api(request):
     return JsonResponse({
         "name": uploaded_file.name,
         "document_id": document.id,
+        "preview_url": reverse("planner:document_preview", args=[document.id]),
         "characters_read": len(extracted_text),
         "assignments": assignments,
     }, status=201)
@@ -301,6 +318,7 @@ def documents_api(request):
             "id": item.id,
             "name": item.file.name.split("/")[-1],
             "uploaded_at": item.uploaded_at.isoformat(),
+            "preview_url": reverse("planner:document_preview", args=[item.id]),
             "download_url": reverse("planner:document_download", args=[item.id]),
         }
         for item in documents
@@ -323,6 +341,17 @@ def reread_document_api(request, document_id):
         "document_id": document.id,
         "characters_read": len(extracted_text),
         "assignments": assignments,
+    })
+
+
+@login_required
+@require_safe
+def document_preview(request, document_id):
+    document = get_object_or_404(SyllabusDocument, id=document_id, user=request.user)
+    return JsonResponse({
+        "id": document.id,
+        "name": document.file.name.split("/")[-1],
+        "text": document.extracted_text,
     })
 
 

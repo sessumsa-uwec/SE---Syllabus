@@ -1,3 +1,4 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,19 +6,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <title>Calendar settings</title>
+    <link rel="stylesheet" href="{% static 'stylesheet.css' %}">
 </head>
 <body>
-    <main>
-        <h1>Calendar settings</h1>
-        <p><a href="{% url 'planner:upcoming' %}">Back to upcoming events</a></p>
-        <p>Add this subscription URL to your calendar app. Anyone with the link can read your planner events.</p>
-        <label for="feed-url">Calendar subscription URL</label>
-        <input id="feed-url" type="url" value="{{ feed_url }}" size="65" readonly>
-        <form method="post" action="{% url 'planner:reset_calendar_link' %}">
-            {% csrf_token %}
-            <p>Resetting the link disconnects calendars using the old URL.</p>
-            <button type="submit">Reset subscription link</button>
-        </form>
-    </main>
+    <img src="{% static 'Syllabus2.svg' %}" alt="Syllabus Project" class="site-logo">
+    <div class="page-container">
+        <nav class="sidebar" aria-label="Main navigation">
+            <a href="{% url 'planner:account' %}">Account</a>
+            <a href="{% url 'planner:home' %}">Homepage</a>
+            <a href="{% url 'planner:import' %}">Import</a>
+            <a href="{% url 'planner:edit' %}">Edit</a>
+            <a href="{% url 'planner:view' %}">View</a>
+            <a href="{% url 'planner:calendar_settings' %}" aria-current="page">Calendar</a>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button class="nav-button" type="submit">Log out</button>
+            </form>
+        </nav>
+        <main class="main-content">
+            <section class="box calendar-settings-box" aria-labelledby="calendar-settings-title">
+                <header class="calendar-settings-header">
+                    <div>
+                        <p class="calendar-settings-kicker">Calendar integration</p>
+                        <h1 id="calendar-settings-title">Calendar settings</h1>
+                    </div>
+                    <a class="btn btn-secondary" href="{% url 'planner:upcoming' %}">Upcoming events</a>
+                </header>
+                <p>Subscribe to your planner in Google Calendar, Apple Calendar, or another calendar app using this URL.</p>
+
+                <div class="calendar-feed-panel">
+                    <label for="feed-url">Calendar subscription URL</label>
+                    <input id="feed-url" class="calendar-feed-url" type="url" value="{{ feed_url }}" readonly>
+                    <p class="calendar-feed-note">Anyone with this URL can read your planner events. Treat it as private.</p>
+                </div>
+
+                <form class="calendar-reset-form" method="post" action="{% url 'planner:reset_calendar_link' %}">
+                    {% csrf_token %}
+                    <div>
+                        <h2>Reset subscription link</h2>
+                        <p>Resetting the link disconnects calendars using the old URL.</p>
+                    </div>
+                    <button class="btn btn-danger" type="submit">Reset subscription link</button>
+                </form>
+            </section>
+        </main>
+    </div>
+    {% include "planner/cookie_notice.html" %}
 </body>
 </html>

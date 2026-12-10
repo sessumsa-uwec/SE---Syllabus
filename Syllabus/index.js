@@ -72,11 +72,13 @@ async function renderDeadlines() {
         const details = [`${when} (${dateText})`];
         if (a.weight != null) details.push(`${a.weight}% of grade`);
         if (a.hours != null) details.push(`~${a.hours} hrs`);
+        const typeClass = `type-${a.assignment_type || 'task'}`;
+        const soonClass = daysAway <= 1 ? 'soon' : '';
 
         list.appendChild(makeItem(
             a.name || '(untitled)',
             details.join(' · '),
-            daysAway <= 1 ? 'soon' : ''
+            `${typeClass} ${soonClass}`.trim()
         ));
     }
 }
@@ -97,7 +99,7 @@ async function renderReminders() {
         .filter(a => a.due)
         .flatMap(a => [
             ...(a.suggested_start ? [{ title: `Start: ${a.name}`, date: a.suggested_start, type: 'study', start: '' }] : []),
-            { title: a.name, date: a.due, type: 'work', start: '' }
+            { title: a.name, date: a.due, type: a.assignment_type || 'task', start: '' }
         ]);
     const todays = events.concat(assignmentReminders)
         .filter(ev => (Array.isArray(ev.days) && ev.days.includes(today.getDay())) ||
@@ -111,7 +113,15 @@ async function renderReminders() {
         class: 'Class',
         work: 'Work',
         extracurricular: 'Activity',
-        study: 'Study'
+        study: 'Study',
+        task: 'Task',
+        quiz: 'Quiz',
+        test: 'Test',
+        project: 'Project',
+        paper: 'Paper',
+        lab: 'Lab',
+        presentation: 'Presentation',
+        other: 'Other'
     };
 
     for (const ev of todays) {
