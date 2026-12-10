@@ -6,6 +6,7 @@ const preview = document.getElementById('syllabus-preview');
 const previewTitle = document.getElementById('preview-title');
 const previewStatus = document.getElementById('preview-status');
 const previewText = document.getElementById('preview-text');
+const noDocuments = document.getElementById('no-documents');
 
 function csrfToken() {
     return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
@@ -111,6 +112,42 @@ dropzone.addEventListener('keydown', event => {
         fileInput.click();
     }
 });
+async function loadDocuments() {
+    const response = await fetch('/api/documents/');
+    if (!response.ok) throw new Error('Could not load uploaded syllabi');
+    const documents = await response.json();
+    documentList.innerHTML = '';
+    noDocuments.hidden = documents.length > 0;
+    for (const syllabus of documents) {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = `${syllabus.name} (${new Date(syllabus.uploaded_at).toLocaleDateString()}) `;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.textContent = 'Reread file';
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = 'Rereading…';
+            try {
+                const reread = await fetch(`/api/documents/${syllabus.id}/reread/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken() }
+                });
+                const result = await reread.json();
+                if (!reread.ok) throw new Error(result.error || 'Reread failed');
+                button.textContent = `Reread: ${result.assignments.length} assignments`;
+            } catch (error) {
+                button.textContent = 'Reread failed';
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        li.append(label, button);
+        documentList.appendChild(li);
+    }
+}
 dropzone.addEventListener('drop', event => {
     event.preventDefault();
     dropzone.classList.remove('dragover');
@@ -129,3 +166,4 @@ const closePreview = document.getElementById('close-preview');
 if (closePreview) closePreview.addEventListener('click', () => { preview.hidden = true; });
 
 loadDocuments().catch(console.error);
+
