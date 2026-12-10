@@ -9,7 +9,7 @@ if DEBUG and not SECRET_KEY:
     SECRET_KEY = "django-insecure-local-development-only"
 
 ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]", "se-syllabus-v0gu.onrender.com"
+    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1], se-syllabus-v0gu.onrender.com"
 ).split(",")
 
 CSRF_TRUSTED_ORIGINS = [
