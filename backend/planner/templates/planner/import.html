@@ -21,6 +21,7 @@
         <main class="main-content">
             <div class="box import-box">
                 <h3>Import Syllabus</h3>
+                <p class="box-sub">Click an uploaded syllabus to preview its extracted text.</p>
                 <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload files by clicking or dragging them here">
                     <p><strong>Drag and drop</strong> your syllabus here</p>
                     <p>or click to browse</p>
@@ -36,5 +37,6 @@
         </main>
     </div>
     <script src="{% static 'import.js' %}"></script>
+    {% include "planner/cookie_notice.html" %}
 </body>
 </html>
