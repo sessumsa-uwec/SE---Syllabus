@@ -7,9 +7,31 @@ const previewTitle = document.getElementById('preview-title');
 const previewStatus = document.getElementById('preview-status');
 const previewText = document.getElementById('preview-text');
 const noDocuments = document.getElementById('no-documents');
+const preview = document.getElementById('preview');
+const previewTitle = document.getElementById('preview-title');
+const previewStatus = document.getElementById('preview-status');
+const previewText = document.getElementById('preview-text');
 
 function csrfToken() {
     return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
+}
+
+function createDocumentItem(syllabus, statusText = '') {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'syllabus-file-button';
+    button.textContent = syllabus.name;
+    button.addEventListener('click', () => showPreview(syllabus));
+
+    item.appendChild(button);
+    if (statusText) {
+        const status = document.createElement('span');
+        status.className = 'syllabus-file-status';
+        status.textContent = statusText;
+        item.appendChild(status);
+    }
+    return item;
 }
 
 async function showPreview(syllabus) {
@@ -57,6 +79,25 @@ function createDocumentItem(syllabus, statusText = '') {
         } finally {
             rereadButton.disabled = false;
         }
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+    }
+});
+
+['dragenter', 'dragover'].forEach(type => {
+    dropzone.addEventListener(type, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+});
+
+['dragleave', 'drop'].forEach(type => {
+    dropzone.addEventListener(type, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
     });
     item.appendChild(rereadButton);
 
@@ -67,6 +108,14 @@ function createDocumentItem(syllabus, statusText = '') {
         item.appendChild(status);
     }
     return item;
+dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+const closePreview = document.getElementById('close-preview');
+if (closePreview) {
+    closePreview.addEventListener('click', () => {
+        preview.hidden = true;
+    });
 }
 
 async function loadDocuments() {
@@ -99,6 +148,16 @@ async function handleFiles(files) {
                 preview_url: result.preview_url
             }, `Uploaded; read ${result.characters_read} characters; imported ${result.assignments.length} assignments`));
             await loadDocuments();
+            if (!response.ok) {
+                throw new Error(result.error || 'Upload failed.');
+            }
+            const syllabus = {
+                id: result.document_id,
+                name: result.name,
+                preview_url: result.preview_url
+            };
+            const status = `Uploaded; read ${result.characters_read} characters; imported ${result.assignments.length} assignments`;
+            pendingItem.replaceWith(createDocumentItem(syllabus, status));
         } catch (error) {
             pendingItem.textContent += ` — upload failed: ${error.message || 'Unknown error'}`;
         }
@@ -122,6 +181,8 @@ async function loadDocuments() {
         const li = document.createElement('li');
         const label = document.createElement('span');
         label.textContent = `${syllabus.name} (${new Date(syllabus.uploaded_at).toLocaleDateString()}) `;
+    for (const doc of documents) {
+        const li = createDocumentItem(doc, ` (${new Date(doc.uploaded_at).toLocaleDateString()}) `);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn';
@@ -131,6 +192,7 @@ async function loadDocuments() {
             button.textContent = 'Rereading…';
             try {
                 const reread = await fetch(`/api/documents/${syllabus.id}/reread/`, {
+                const reread = await fetch(`/api/documents/${doc.id}/reread/`, {
                     method: 'POST',
                     headers: { 'X-CSRFToken': csrfToken() }
                 });
@@ -144,7 +206,7 @@ async function loadDocuments() {
                 button.disabled = false;
             }
         });
-        li.append(label, button);
+        li.appendChild(button);
         documentList.appendChild(li);
     }
 }
@@ -166,4 +228,3 @@ const closePreview = document.getElementById('close-preview');
 if (closePreview) closePreview.addEventListener('click', () => { preview.hidden = true; });
 
 loadDocuments().catch(console.error);
-
