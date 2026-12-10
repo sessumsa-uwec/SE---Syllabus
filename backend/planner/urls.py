@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/syllabi/", views.syllabi_api, name="syllabi_api"),
     path("api/documents/", views.documents_api, name="documents_api"),
     path("api/documents/<int:document_id>/reread/", views.reread_document_api, name="reread_document_api"),
+    path("documents/<int:document_id>/preview/", views.document_preview, name="document_preview"),
     path("documents/<int:document_id>/download/", views.document_download, name="document_download"),
     path("settings/calendar/", views.calendar_settings, name="calendar_settings"),
     path("settings/calendar/reset/", views.reset_calendar_link, name="reset_calendar_link"),

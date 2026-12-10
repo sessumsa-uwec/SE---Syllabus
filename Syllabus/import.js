@@ -3,6 +3,10 @@ const fileInput = document.getElementById('file-input');
 const fileList = document.getElementById('file-list');
 const documentList = document.getElementById('document-list');
 const noDocuments = document.getElementById('no-documents');
+const preview = document.getElementById('preview');
+const previewTitle = document.getElementById('preview-title');
+const previewStatus = document.getElementById('preview-status');
+const previewText = document.getElementById('preview-text');
 
 function csrfToken() {
     return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
@@ -26,14 +30,15 @@ function createDocumentItem(syllabus, statusText = '') {
     return item;
 }
 
-async function showPreview(document) {
+async function showPreview(syllabus) {
+    if (!preview) return;
     preview.hidden = false;
-    previewTitle.textContent = document.name;
+    previewTitle.textContent = syllabus.name;
     previewStatus.textContent = 'Loading syllabus...';
     previewText.textContent = '';
 
     try {
-        const response = await fetch(document.preview_url);
+        const response = await fetch(syllabus.preview_url);
         const result = await response.json();
         if (!response.ok) {
             throw new Error(result.error || 'Could not load this syllabus.');
@@ -44,21 +49,6 @@ async function showPreview(document) {
         previewText.textContent = result.text;
     } catch (error) {
         previewStatus.textContent = error.message || 'Could not load this syllabus.';
-    }
-}
-
-async function loadDocuments() {
-    try {
-        const response = await fetch('/api/documents/');
-        if (!response.ok) {
-            throw new Error('Could not load your uploaded syllabi.');
-        }
-        const documents = await response.json();
-        documents.forEach(document => fileList.appendChild(createDocumentItem(document)));
-    } catch (error) {
-        const item = document.createElement('li');
-        item.textContent = error.message || 'Could not load your uploaded syllabi.';
-        fileList.appendChild(item);
     }
 }
 
@@ -74,21 +64,25 @@ dropzone.addEventListener('keydown', (e) => {
     dropzone.addEventListener(type, (e) => {
         e.preventDefault();
         dropzone.classList.add('dragover');
-    })
+    });
 });
 
 ['dragleave', 'drop'].forEach(type => {
     dropzone.addEventListener(type, (e) => {
         e.preventDefault();
-        dropzone.classList.add('dragover');
+        dropzone.classList.remove('dragover');
     });
 });
 
 dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
 fileInput.addEventListener('change', () => handleFiles(fileInput.files));
-document.getElementById('close-preview').addEventListener('click', () => {
-    preview.hidden = true;
-});
+
+const closePreview = document.getElementById('close-preview');
+if (closePreview) {
+    closePreview.addEventListener('click', () => {
+        preview.hidden = true;
+    });
+}
 
 window.addEventListener('dragover', (e) => e.preventDefault());
 window.addEventListener('drop', (e) => e.preventDefault());
@@ -110,13 +104,13 @@ async function handleFiles(files) {
             if (!response.ok) {
                 throw new Error(result.error || 'Upload failed.');
             }
-            const document = {
+            const syllabus = {
                 id: result.document_id,
                 name: result.name,
                 preview_url: result.preview_url
             };
             const status = `Uploaded; read ${result.characters_read} characters; imported ${result.assignments.length} assignments`;
-            pendingItem.replaceWith(createDocumentItem(document, status));
+            pendingItem.replaceWith(createDocumentItem(syllabus, status));
         } catch (error) {
             pendingItem.textContent += ` — upload failed: ${error.message || 'Unknown error'}`;
         }
@@ -130,10 +124,8 @@ async function loadDocuments() {
     const documents = await response.json();
     documentList.innerHTML = '';
     noDocuments.hidden = documents.length > 0;
-    for (const document of documents) {
-        const li = document.createElement('li');
-        const label = document.createElement('span');
-        label.textContent = `${document.name} (${new Date(document.uploaded_at).toLocaleDateString()}) `;
+    for (const doc of documents) {
+        const li = createDocumentItem(doc, ` (${new Date(doc.uploaded_at).toLocaleDateString()}) `);
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn';
@@ -142,7 +134,7 @@ async function loadDocuments() {
             button.disabled = true;
             button.textContent = 'Rereading…';
             try {
-                const reread = await fetch(`/api/documents/${document.id}/reread/`, {
+                const reread = await fetch(`/api/documents/${doc.id}/reread/`, {
                     method: 'POST',
                     headers: { 'X-CSRFToken': csrfToken() }
                 });
@@ -156,10 +148,9 @@ async function loadDocuments() {
                 button.disabled = false;
             }
         });
-        li.append(label, button);
+        li.appendChild(button);
         documentList.appendChild(li);
     }
 }
 
 loadDocuments().catch(console.error);
-
