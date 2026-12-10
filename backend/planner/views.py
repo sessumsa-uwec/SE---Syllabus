@@ -38,6 +38,8 @@ def _canvas_get(integration, path):
 
 
 def _assignment_json(assignment):
+    from .scheduler import estimated_hours
+
     return {
         "id": assignment.id,
         "name": assignment.name,
@@ -45,6 +47,7 @@ def _assignment_json(assignment):
         "due": assignment.due.isoformat() if assignment.due else "",
         "weight": float(assignment.weight) if assignment.weight is not None else None,
         "hours": float(assignment.hours) if assignment.hours is not None else None,
+        "estimated_hours": estimated_hours(assignment),
         "suggested_start": assignment.suggested_start.isoformat() if assignment.suggested_start else "",
         "suggested_start_at": assignment.suggested_start_at.isoformat() if assignment.suggested_start_at else "",
     }

@@ -66,6 +66,17 @@ class SyllabusParserTests(TestCase):
         )
         self.assertLess(high.suggested_start, low.suggested_start)
 
+    def test_suggested_start_uses_weight_when_hours_are_missing(self):
+        user = get_user_model().objects.create_user(username="estimated-owner")
+        assignment = Assignment.objects.create(
+            user=user,
+            name="Weighted project",
+            assignment_type=Assignment.Type.PROJECT,
+            due=date(2026, 10, 20),
+            weight=25,
+        )
+        self.assertIsNotNone(assignment.suggested_start_at)
+
     def test_upload_creates_calendar_assignments(self):
         user = get_user_model().objects.create_user(username="syllabus-owner")
         enable_test_totp(user)
@@ -134,6 +145,7 @@ class SyllabusParserTests(TestCase):
 
     def test_reread_replaces_only_that_documents_assignments(self):
         user = get_user_model().objects.create_user(username="reread-owner")
+        enable_test_totp(user)
         self.client.force_login(user)
         syllabus = SimpleUploadedFile(
             "course.txt",

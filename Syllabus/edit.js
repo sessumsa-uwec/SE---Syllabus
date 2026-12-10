@@ -48,7 +48,7 @@ function renderList() {
         meta.className = 'a-meta';
         const startText = assignment.suggested_start_at
             ? new Date(assignment.suggested_start_at).toLocaleString()
-            : 'set a due date and hours';
+            : 'set a due date';
         meta.textContent = `Start: ${startText} · Due: ${assignment.due || 'not set'} · ${assignment.weight ?? '?'}% · ${assignment.hours ?? '?'} hrs`;
         li.append(title, meta);
         li.addEventListener('click', () => selectAssignment(assignment.id));
