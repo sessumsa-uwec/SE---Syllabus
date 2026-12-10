@@ -29,14 +29,11 @@
                 </div>
                 <ul id="file-list" class="file-list"></ul>
             </div>
-            <section id="syllabus-preview" class="box syllabus-preview" aria-live="polite" hidden>
-                <div class="preview-header">
-                    <h3 id="preview-title">Syllabus preview</h3>
-                    <button id="close-preview" class="btn btn-secondary" type="button">Close</button>
-                </div>
-                <p id="preview-status"></p>
-                <pre id="preview-text" class="syllabus-preview-text"></pre>
-            </section>
+            <div class="box">
+                <h3>Previously uploaded syllabi</h3>
+                <ul id="document-list" class="file-list"></ul>
+                <p id="no-documents" class="empty-msg" hidden>No syllabi uploaded yet.</p>
+            </div>
         </main>
     </div>
     <script src="{% static 'import.js' %}"></script>

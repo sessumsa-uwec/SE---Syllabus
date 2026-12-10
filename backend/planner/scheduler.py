@@ -7,7 +7,11 @@ from .models import PlannerEvent, StudyPreferences
 
 
 def suggested_start_at(assignment):
-    """Schedule an assignment backward into the user's available time."""
+    """Schedule an assignment backward into the user's available time.
+
+    Grade weight is preparation lead time; estimated hours still determine
+    how many study blocks are needed.
+    """
     if not assignment.due or not assignment.hours:
         return None
 
@@ -15,7 +19,8 @@ def suggested_start_at(assignment):
 
     def as_time(value):
         return datetime.strptime(value, "%H:%M").time() if isinstance(value, str) else value
-    buffer_days = ceil(min(max(float(assignment.weight or 0), 0), 100) / 25)
+    weight = min(max(float(assignment.weight or 0), 0), 100)
+    buffer_days = ceil(weight / 25) if weight else 0
     cursor = assignment.due - timedelta(days=buffer_days)
     remaining_minutes = ceil(float(assignment.hours) * 60)
     earliest_used = None

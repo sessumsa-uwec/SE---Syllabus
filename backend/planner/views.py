@@ -245,6 +245,32 @@ def _extract_syllabus_text(uploaded_file):
     raise ValueError("Only PDF, DOCX, and TXT files are supported.")
 
 
+def _read_syllabus_document(document):
+    document.file.open("rb")
+    try:
+        return _extract_syllabus_text(document.file)
+    finally:
+        document.file.close()
+
+
+def _replace_document_assignments(document, extracted_text):
+    """Replace only assignments previously imported from this document."""
+    source = f"syllabus:{document.id}"
+    Assignment.objects.filter(user=document.user, source=source).delete()
+    assignments = []
+    for item in parse_assignments(extracted_text):
+        assignment = Assignment.objects.create(
+            user=document.user,
+            name=item["name"],
+            due=item["due"],
+            weight=item["weight"],
+            hours=item["hours"],
+            source=source,
+        )
+        assignments.append(_assignment_json(assignment))
+    return assignments
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def syllabi_api(request):
@@ -266,20 +292,10 @@ def syllabi_api(request):
     except (ImportError, ValueError, OSError) as exc:
         return JsonResponse({"error": str(exc)}, status=400)
 
-    parsed_assignments = parse_assignments(extracted_text)
     document = SyllabusDocument.objects.create(
         user=request.user, file=uploaded_file, extracted_text=extracted_text
     )
-    assignments = []
-    for item in parsed_assignments:
-        assignment = Assignment.objects.create(
-            user=request.user,
-            name=item["name"],
-            due=item["due"],
-            weight=item["weight"],
-            hours=item["hours"],
-        )
-        assignments.append(_assignment_json(assignment))
+    assignments = _replace_document_assignments(document, extracted_text)
 
     return JsonResponse({
         "name": uploaded_file.name,
@@ -304,6 +320,25 @@ def documents_api(request):
         }
         for item in documents
     ], safe=False)
+
+
+@login_required
+@require_POST
+def reread_document_api(request, document_id):
+    document = get_object_or_404(SyllabusDocument, id=document_id, user=request.user)
+    try:
+        extracted_text = _read_syllabus_document(document)
+    except (ImportError, ValueError, OSError) as exc:
+        return JsonResponse({"error": str(exc)}, status=400)
+
+    document.extracted_text = extracted_text
+    document.save(update_fields=["extracted_text"])
+    assignments = _replace_document_assignments(document, extracted_text)
+    return JsonResponse({
+        "document_id": document.id,
+        "characters_read": len(extracted_text),
+        "assignments": assignments,
+    })
 
 
 @login_required

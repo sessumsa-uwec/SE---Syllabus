@@ -56,6 +56,16 @@ class SyllabusParserTests(TestCase):
         )
         self.assertEqual(assignment.suggested_start.isoformat(), "2026-10-17")
 
+    def test_higher_weight_starts_earlier(self):
+        user = get_user_model().objects.create_user(username="weighted-owner")
+        low = Assignment.objects.create(
+            user=user, name="Low stakes", due=date(2026, 10, 20), hours=2, weight=5
+        )
+        high = Assignment.objects.create(
+            user=user, name="High stakes", due=date(2026, 10, 20), hours=2, weight=50
+        )
+        self.assertLess(high.suggested_start, low.suggested_start)
+
     def test_upload_creates_calendar_assignments(self):
         user = get_user_model().objects.create_user(username="syllabus-owner")
         enable_test_totp(user)
@@ -121,6 +131,35 @@ class SyllabusParserTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def test_reread_replaces_only_that_documents_assignments(self):
+        user = get_user_model().objects.create_user(username="reread-owner")
+        self.client.force_login(user)
+        syllabus = SimpleUploadedFile(
+            "course.txt",
+            b"Homework 1 - 09/15/2026 (5%, 2 hours)",
+            content_type="text/plain",
+        )
+        upload = self.client.post(reverse("planner:syllabi_api"), {"file": syllabus})
+        document = SyllabusDocument.objects.get(id=upload.json()["document_id"])
+        document.file.save(
+            "course.txt",
+            SimpleUploadedFile(
+                "course.txt",
+                b"Project 1 - 10/20/2026 (25%, 4 hours)",
+                content_type="text/plain",
+            ),
+            save=True,
+        )
+
+        response = self.client.post(
+            reverse("planner:reread_document_api", args=[document.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["assignments"][0]["name"], "Project 1")
+        self.assertEqual(Assignment.objects.filter(user=user).count(), 1)
+        self.assertEqual(Assignment.objects.get(user=user).source, f"syllabus:{document.id}")
 
 
 class CalendarFeedTests(TestCase):

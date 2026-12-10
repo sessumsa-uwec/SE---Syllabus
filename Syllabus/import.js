@@ -1,10 +1,8 @@
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('file-input');
 const fileList = document.getElementById('file-list');
-const preview = document.getElementById('syllabus-preview');
-const previewTitle = document.getElementById('preview-title');
-const previewStatus = document.getElementById('preview-status');
-const previewText = document.getElementById('preview-text');
+const documentList = document.getElementById('document-list');
+const noDocuments = document.getElementById('no-documents');
 
 function csrfToken() {
     return document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
@@ -123,7 +121,45 @@ async function handleFiles(files) {
             pendingItem.textContent += ` — upload failed: ${error.message || 'Unknown error'}`;
         }
     }
+    loadDocuments();
 }
 
-loadDocuments();
+async function loadDocuments() {
+    const response = await fetch('/api/documents/');
+    if (!response.ok) throw new Error('Could not load uploaded syllabi');
+    const documents = await response.json();
+    documentList.innerHTML = '';
+    noDocuments.hidden = documents.length > 0;
+    for (const document of documents) {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = `${document.name} (${new Date(document.uploaded_at).toLocaleDateString()}) `;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn';
+        button.textContent = 'Reread file';
+        button.addEventListener('click', async () => {
+            button.disabled = true;
+            button.textContent = 'Rereading…';
+            try {
+                const reread = await fetch(`/api/documents/${document.id}/reread/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken() }
+                });
+                const result = await reread.json();
+                if (!reread.ok) throw new Error(result.error || 'Reread failed');
+                button.textContent = `Reread: ${result.assignments.length} assignments`;
+            } catch (error) {
+                button.textContent = 'Reread failed';
+                console.error(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        li.append(label, button);
+        documentList.appendChild(li);
+    }
+}
+
+loadDocuments().catch(console.error);
 
